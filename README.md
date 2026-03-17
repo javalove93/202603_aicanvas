@@ -19,26 +19,22 @@ cp env.example .env
 `.env` 파일에 다음 값들을 설정하세요:
 
 ```env
+# Google Cloud Configuration
+GOOGLE_CLOUD_PROJECT=your-project-id
+GEMINI_API_KEY=your-gemini-api-key
+
 # Google Cloud Storage Configuration
 GCS_BUCKET_NAME=your-gcs-bucket-name
 
-# Google Sheets Configuration
-GOOGLE_SHEETS_ID=your-google-sheets-id
-TEAM_SHEETS_ID=your-team-sheets-id
-
-# Google Application Credentials (for Google Sheets API)
-GOOGLE_APPLICATION_CREDENTIALS=path/to/your/service-account-key.json
+# Authentication
+JWT_SECRET_KEY=your-secret-key
 ```
-
-### 3. 서비스 계정 키 파일
-
-Google Sheets API 접근을 위한 서비스 계정 키 파일을 준비하고 경로를 `GOOGLE_APPLICATION_CREDENTIALS`에 설정하세요.
 
 ## 보안 주의사항
 
 - `.env` 파일은 절대 GitHub에 업로드하지 마세요
-- 서비스 계정 키 파일은 안전하게 보관하세요
-- 프로덕션 환경에서는 환경 변수를 직접 설정하세요
+- API 키(`GEMINI_API_KEY`)는 로컬 테스트용으로만 사용하고, 서버 배포 시에는 환경 변수로 별도 관리하세요
+- 프로덕션 환경에서는 Google Cloud Secret Manager 사용을 권장합니다
 
 ## 실행 방법
 
