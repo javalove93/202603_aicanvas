@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Info - Password Required</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Changed to flex-start to allow content to flow from top */
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 50px; /* Add some padding at the top */
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%; /* Make container wider for tables */
+            max-width: 1200px; /* Max width for better readability */
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        input[type="password"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .monitor-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        .monitor-table th, .monitor-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .monitor-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        {% if cloud_run_services %}
+            <h1>Cloud Run Monitoring Information</h1>
+
+            <h2>All Cloud Run Services in Region</h2>
+            {% if cloud_run_services %}
+                {% for service in cloud_run_services %}
+                    {% if service.error %}
+                        <p class="error-message">Error fetching service info: {{ service.error }}</p>
+                    {% else %}
+                        <table class="monitor-table">
+                            <caption>Service: {{ service.name }} ({{ service.latest_revision }})</caption>
+                            {% for key, value in service.items() %}
+                                {% if key != 'name' and key != 'latest_revision' %}
+                                    <tr>
+                                        <th>{{ key.replace('_', ' ').title() }}</th>
+                                        <td>{{ value }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </table>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <p>No Cloud Run services found in this region or an error occurred.</p>
+            {% endif %}
+
+            <p><a href="/monitor">Refresh Monitor Info</a></p>
+        {% else %}
+            <h1>Monitor Information</h1>
+            <p>Please enter the administrator password to view monitoring details.</p>
+            <form id="passwordForm">
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+                <button type="submit">View Monitor Info</button>
+            </form>
+            <div id="errorMessage" class="error-message"></div>
+        {% endif %}
+    </div>
+
+    <script>
+        document.getElementById('passwordForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const password = document.getElementById('password').value;
+            window.location.href = window.location.pathname + '?password=' + encodeURIComponent(password);
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        if (error) {
+            const errorMessageDiv = document.getElementById('errorMessage');
+            if (errorMessageDiv) {
+                errorMessageDiv.textContent = error;
+            }
+        }
+    </script>
+</body>
+</html>
